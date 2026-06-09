@@ -443,8 +443,8 @@ body{font-family:var(--sans);background:var(--bg);color:var(--text);display:flex
   border-bottom:1px solid #edeae5;
 }
 .sh-skrow:last-child{border-bottom:none}
-.sh-skrow:nth-child(even){background:#faf8f6;}
-.sh-skrow.growth-checked{background:#fde8ee !important;}
+.sh-skrow:nth-child(even){background:var(--skill-even-bg,#faf8f6);}
+.sh-skrow.growth-checked{background:var(--skill-grow-bg,#fde8ee) !important;}
 .sh-skrow.growth-checked:hover{background:#fbd4de !important;}
 .sh-skrow.growth-checked .sh-sknm-inp{color:#b84d6e;font-weight:600;}
 .sh-skrow:hover{background:#fde8ee;}
@@ -584,13 +584,32 @@ body{font-family:var(--sans);background:var(--bg);color:var(--text);display:flex
 .slot-bar::-webkit-scrollbar{height:3px;}
 .slot-bar::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
 .slot-btn{
-  padding:4px 12px;border:1px solid var(--border);border-radius:4px;
+  padding:4px 10px 4px 8px;border:1.5px solid var(--border2);border-radius:6px;
   background:var(--panel2);color:var(--text2);font-size:11px;
   font-family:var(--sans);cursor:pointer;transition:all .15s;
   white-space:nowrap;flex-shrink:0;position:relative;
+  display:inline-flex;align-items:center;gap:5px;
 }
 .slot-btn:hover{border-color:var(--gold);color:var(--text);}
 .slot-btn.active{border-color:var(--gold);background:var(--gold-pale);color:var(--gold);font-weight:600;}
+.slot-color-dot{
+  width:9px;height:9px;border-radius:50%;flex-shrink:0;
+  border:1.5px solid rgba(0,0,0,.15);cursor:pointer;
+  transition:transform .15s;
+}
+.slot-color-dot:hover{transform:scale(1.3);}
+.slot-edit-btn{
+  background:none;border:none;color:var(--text3);cursor:pointer;
+  font-size:11px;padding:0;line-height:1;transition:color .15s;
+  opacity:0;margin-left:1px;
+}
+.slot-btn:hover .slot-edit-btn,.slot-btn.active .slot-edit-btn{opacity:.7;}
+.slot-edit-btn:hover{color:var(--gold)!important;opacity:1!important;}
+.slot-name-input{
+  border:none;background:transparent;color:inherit;
+  font-size:11px;font-family:inherit;font-weight:inherit;
+  outline:none;width:60px;padding:0;
+}
 .slot-add{
   padding:4px 10px;border:1px dashed var(--border2);border-radius:4px;
   background:transparent;color:var(--text3);font-size:11px;
@@ -987,7 +1006,19 @@ body{font-family:var(--sans);background:var(--bg);color:var(--text);display:flex
 }
 .lock-screen.unlocking{animation:fadeOut .5s ease forwards;}
 @keyframes fadeOut{to{opacity:0;pointer-events:none;}}
+
+/* ── 폰트 피커 ── */
+.font-pick-btn{
+  padding:7px 8px;border:1.5px solid var(--border2);border-radius:6px;
+  background:var(--panel2);color:var(--text2);font-size:11px;
+  cursor:pointer;transition:all .15s;text-align:left;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.font-pick-btn:hover{border-color:var(--gold);color:var(--text);}
+.font-pick-btn.active{border-color:var(--gold);background:var(--gold-pale);color:var(--gold);font-weight:700;}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Gowun+Batang&family=Gothic+A1:wght@400;700&family=Jua&family=Gaegu&family=Black+Han+Sans&family=Hahmlet:wght@300;400;700&family=Noto+Sans+KR:wght@300;400;700&family=Noto+Serif+KR:wght@300;400;700&display=swap" rel="stylesheet">
 </head>
 <body>
 
@@ -1063,7 +1094,8 @@ body{font-family:var(--sans);background:var(--bg);color:var(--text);display:flex
       </div>
 
       <div class="section-head">핸드아웃 설명</div>
-      <div class="field"><label class="field-label">핸드아웃 이름</label><input type="text" id="handoutName" placeholder="HO1" oninput="renderSheet()"></div>
+      <div class="field"><label class="field-label">핸드아웃 번호</label><input type="text" id="handoutNum" placeholder="HO1" oninput="renderSheet()"></div>
+      <div class="field"><label class="field-label">핸드아웃 이름</label><input type="text" id="handoutName" placeholder="핸드아웃 이름" oninput="renderSheet()"></div>
       <div class="field"><label class="field-label">핸드아웃 설명</label><input type="text" id="handoutDesc" placeholder="핸드아웃 설명" oninput="renderSheet()"></div>
       <div class="field"><label class="field-label">캐릭터 설정 (중앙 본문)</label><textarea id="charSetting" rows="5" placeholder="캐릭터의 배경, 능력, 관계 등을 서술하세요..." oninput="renderSheet()"></textarea></div>
       <div class="field"><label class="field-label">— 비밀 설정 (우측)</label><textarea id="secretSetting" rows="7" placeholder="키퍼만 아는 비밀 또는 추가 설정..." oninput="renderSheet()"></textarea></div>
@@ -1342,6 +1374,69 @@ body{font-family:var(--sans);background:var(--bg);color:var(--text);display:flex
           <div class="color-sub">이미지 없을 때 배경</div>
         </div>
       </div>
+      <div class="color-row">
+        <div class="color-dot-wrap">
+          <div class="cdot" id="cdot-skillgrow" style="background:#fde8ee;" onclick="this.querySelector('input').click()">
+            <input type="color" value="#fde8ee" oninput="setSkillGrowColor(this.value);updateCdot('skillgrow',this.value)">
+          </div>
+        </div>
+        <div class="color-info">
+          <div class="color-lbl">기능치 성장 체크 색상</div>
+          <div class="color-sub">성장 체크된 행 배경색</div>
+        </div>
+      </div>
+      <div class="color-row">
+        <div class="color-dot-wrap">
+          <div class="cdot" id="cdot-skillrow" style="background:#faf8f6;" onclick="this.querySelector('input').click()">
+            <input type="color" value="#faf8f6" oninput="setSkillRowColor(this.value);updateCdot('skillrow',this.value)">
+          </div>
+        </div>
+        <div class="color-info">
+          <div class="color-lbl">기능치 짝수 행 색상</div>
+          <div class="color-sub">기능치 교차 행 배경색</div>
+        </div>
+      </div>
+
+      <div class="section-head" style="margin-top:14px">폰트 설정</div>
+
+      <!-- 본문 폰트 -->
+      <div style="margin-bottom:10px;">
+        <div style="font-size:10px;color:var(--text3);margin-bottom:5px;font-weight:600;">본문 폰트</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;" id="fontPickerSans">
+          <button class="font-pick-btn active" data-font="'Noto Sans KR',sans-serif" onclick="applySheetFont('sans',this.dataset.font,this)">Noto Sans KR</button>
+          <button class="font-pick-btn" data-font="'Noto Serif KR',serif" onclick="applySheetFont('sans',this.dataset.font,this)">Noto Serif KR</button>
+          <button class="font-pick-btn" data-font="'Malgun Gothic',sans-serif" onclick="applySheetFont('sans',this.dataset.font,this)">맑은 고딕</button>
+          <button class="font-pick-btn" data-font="'Gowun Dodum',sans-serif" onclick="applySheetFont('sans',this.dataset.font,this)">고운돋움</button>
+          <button class="font-pick-btn" data-font="'Gowun Batang',serif" onclick="applySheetFont('sans',this.dataset.font,this)">고운바탕</button>
+          <button class="font-pick-btn" data-font="'Gothic A1',sans-serif" onclick="applySheetFont('sans',this.dataset.font,this)">Gothic A1</button>
+          <button class="font-pick-btn" data-font="'Jua',sans-serif" onclick="applySheetFont('sans',this.dataset.font,this)">주아체</button>
+          <button class="font-pick-btn" data-font="'Gaegu',cursive" onclick="applySheetFont('sans',this.dataset.font,this)">개구체</button>
+        </div>
+      </div>
+
+      <!-- 타이틀 폰트 -->
+      <div style="margin-bottom:10px;">
+        <div style="font-size:10px;color:var(--text3);margin-bottom:5px;font-weight:600;">배너/타이틀 폰트</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;" id="fontPickerTitle">
+          <button class="font-pick-btn active" data-font="'Noto Serif KR',serif" onclick="applySheetFont('title',this.dataset.font,this)">Noto Serif KR</button>
+          <button class="font-pick-btn" data-font="'Noto Sans KR',sans-serif" onclick="applySheetFont('title',this.dataset.font,this)">Noto Sans KR</button>
+          <button class="font-pick-btn" data-font="'Black Han Sans',sans-serif" onclick="applySheetFont('title',this.dataset.font,this)">검은고딕</button>
+          <button class="font-pick-btn" data-font="'Jua',sans-serif" onclick="applySheetFont('title',this.dataset.font,this)">주아체</button>
+          <button class="font-pick-btn" data-font="'Hahmlet',serif" onclick="applySheetFont('title',this.dataset.font,this)">함렛</button>
+          <button class="font-pick-btn" data-font="'Gaegu',cursive" onclick="applySheetFont('title',this.dataset.font,this)">개구체</button>
+        </div>
+      </div>
+
+      <!-- 폰트 크기 -->
+      <div>
+        <div style="font-size:10px;color:var(--text3);margin-bottom:5px;font-weight:600;">기본 폰트 크기</div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <input type="range" id="fontSizeRange" min="9" max="15" value="11" step="1"
+            style="flex:1;" oninput="applySheetFontSize(this.value)">
+          <span id="fontSizeLabel" style="font-size:11px;font-family:var(--mono);color:var(--gold);min-width:28px;">11px</span>
+        </div>
+      </div>
+
 
     </div>
 
@@ -1376,6 +1471,8 @@ body{font-family:var(--sans);background:var(--bg);color:var(--text);display:flex
         <button class="sbtn sbtn-gold" id="importApiBtn">불러오기</button>
         <span id="importMsg" style="font-size:11px;color:var(--teal)"></span>
       </div>
+
+
     </div>
 
   </div>
@@ -1959,7 +2056,7 @@ function renderSheet(){
 
   // 핸드아웃
   // 미리보기 → 사이드바 동기화 중이 아닐 때만 덮어쓰기
-  if(document.activeElement!==g('shHoNum'))   g('shHoNum').value   = g('handoutName').value||'HO1';
+  if(document.activeElement!==g('shHoNum'))   g('shHoNum').value   = g('handoutNum').value||'HO1';
   if(document.activeElement!==g('shHoName'))  g('shHoName').value  = g('handoutName').value||'핸드아웃';
   if(document.activeElement!==g('shHoDesc'))  g('shHoDesc').value  = g('handoutDesc').value||'핸드아웃 설명';
   if(document.activeElement!==g('shCharSetting')) g('shCharSetting').value = g('charSetting').value||'';
@@ -2158,7 +2255,7 @@ g('btnSave').onclick=()=>{
       scenario:g('scenarioName').value,age:g('charAge').value,gender:g('charGender').value,
       nation:g('charNation').value,job:g('charJob').value,residence:g('charResidence').value,
       height:g('charHeight').value,weight:g('charWeight').value,
-      handoutName:g('handoutName').value,handoutDesc:g('handoutDesc').value,
+      handoutNum:g('handoutNum')?g('handoutNum').value:'HO1',handoutName:g('handoutName').value,handoutDesc:g('handoutDesc').value,
       scenarioCaption:g('scenarioCaption')?g('scenarioCaption').value:'',
       charSetting:g('charSetting').value,secretSetting:g('secretSetting').value,
       belief:g('charBelief').value,person:g('charPerson').value,place:g('charPlace').value,
@@ -2184,7 +2281,7 @@ g('btnLoad').onclick=()=>{
         const b=data.basic||{};
         const map={charName:'name',charNameEn:'nameEn',playerName:'player',scenarioName:'scenario',
           charAge:'age',charGender:'gender',charNation:'nation',charJob:'job',charResidence:'residence',
-          charHeight:'height',charWeight:'weight',handoutName:'handoutName',handoutDesc:'handoutDesc',
+          charHeight:'height',charWeight:'weight',handoutNum:'handoutNum',handoutName:'handoutName',handoutDesc:'handoutDesc',
           charSetting:'charSetting',secretSetting:'secretSetting',scenarioCaption:'scenarioCaption',
           charBelief:'belief',charPerson:'person',charPlace:'place',charItem:'item',charTrait:'trait',charFear:'fear'};
         Object.entries(map).forEach(([elId,key])=>{const el=g(elId);if(el&&b[key]!==undefined)el.value=b[key];});
@@ -2221,14 +2318,77 @@ checkUrlShare();updateBars();
 
 // ────── IMAGE EXPORT ──────
 g('btnExport').onclick=()=>{
+  const btn = g('btnExport');
+  btn.textContent = '저장 중...';
+  btn.disabled = true;
+
   const go=()=>{
-    html2canvas(g('sheet'),{scale:3,backgroundColor:'#ffffff',useCORS:true,allowTaint:true,logging:false}).then(canvas=>{
-      const a=document.createElement('a');a.download=(g('charName').value||'탐사자')+'_sheet.png';
-      a.href=canvas.toDataURL('image/png');a.click();
+    const sheet = g('sheet');
+    // 줌 일시 해제
+    const wrap = g('sheetWrap');
+    const prevTransform = wrap.style.transform;
+    wrap.style.transform = 'none';
+
+    // input/textarea 값을 span으로 교체 (html2canvas가 input을 못 읽는 문제 해결)
+    const replacements = [];
+    sheet.querySelectorAll('input[type="text"],input[type="number"],textarea').forEach(el=>{
+      const span = document.createElement(el.tagName==='TEXTAREA'?'div':'span');
+      span.textContent = el.value || el.placeholder || '';
+      span.style.cssText = window.getComputedStyle(el).cssText;
+      span.style.display = 'inline-block';
+      span.style.minWidth = el.offsetWidth+'px';
+      span.style.minHeight = el.offsetHeight+'px';
+      span.style.whiteSpace = el.tagName==='TEXTAREA'?'pre-wrap':'nowrap';
+      span.style.overflow = 'hidden';
+      el.parentNode.insertBefore(span, el);
+      el.style.display = 'none';
+      replacements.push({el, span});
     });
+
+    setTimeout(()=>{
+      html2canvas(sheet,{
+        scale:3,
+        backgroundColor:'#ffffff',
+        useCORS:true,
+        allowTaint:true,
+        logging:false,
+        onclone:(doc)=>{
+          // CSS 변수 강제 적용
+          const root = doc.documentElement;
+          const cs = getComputedStyle(document.documentElement);
+          ['--gold','--text','--text2','--text3','--panel','--panel2','--border','--input'].forEach(v=>{
+            root.style.setProperty(v, cs.getPropertyValue(v));
+          });
+        }
+      }).then(canvas=>{
+        // 원상복구
+        replacements.forEach(({el,span})=>{
+          el.style.display='';
+          span.remove();
+        });
+        wrap.style.transform = prevTransform;
+
+        const a=document.createElement('a');
+        a.download=(g('charName').value||'탐사자')+'_시트.png';
+        a.href=canvas.toDataURL('image/png');
+        a.click();
+        btn.textContent='이미지 저장 ↓';
+        btn.disabled=false;
+      }).catch(err=>{
+        replacements.forEach(({el,span})=>{ el.style.display=''; span.remove(); });
+        wrap.style.transform = prevTransform;
+        alert('저장 실패: '+err.message);
+        btn.textContent='이미지 저장 ↓';
+        btn.disabled=false;
+      });
+    }, 100);
   };
+
   if(window.html2canvas){go();}else{
-    const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';sc.onload=go;document.head.appendChild(sc);
+    const sc=document.createElement('script');
+    sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+    sc.onload=go;
+    document.head.appendChild(sc);
   }
 };
 
@@ -2263,6 +2423,22 @@ function applyTheme(name, el) {
   applyColorsToSheet();
   // 색상 피커 업데이트
   Object.entries(t).forEach(([k,v]) => updateCdot(k, v));
+}
+
+function setSkillGrowColor(val){
+  // CSS 변수로 적용
+  document.documentElement.style.setProperty('--skill-grow-bg', val);
+  // 기존 체크된 행에 즉시 반영
+  document.querySelectorAll('.sh-skrow.growth-checked').forEach(el=>el.style.background=val);
+  document.querySelectorAll('.sk-row-grow').forEach(row=>{
+    const chk = row.querySelector('.sk-grow-check');
+    if(chk && chk.classList.contains('checked')) row.style.background=val;
+  });
+}
+
+function setSkillRowColor(val){
+  document.documentElement.style.setProperty('--skill-even-bg', val);
+  document.querySelectorAll('.sh-skrow:nth-child(even)').forEach(el=>el.style.background=val);
 }
 
 function setPortraitBg(val){
@@ -2563,7 +2739,7 @@ function clearStateForNewChar(){
   S.stats={}; S.skills={}; S.skillsJob={}; S.skillsInt={}; S.skillsGrowth={}; S.skillNames={};
   S.rels=[{badge:'HO2',content:'관계 1줄 요약'},{badge:'HO3',content:'관계 1줄 요약'},{badge:'HO4',content:'관계 1줄 요약'},{badge:'NPC',content:'관계 1줄 요약'}];
   ['charName','charNameEn','playerName','scenarioName','charAge','charGender','charNation',
-   'charJob','charResidence','charHeight','charWeight','handoutName','handoutDesc',
+   'charJob','charResidence','charHeight','charWeight','handoutNum','handoutName','handoutDesc',
    'charSetting','secretSetting','charBelief','charPerson','charPlace','charItem','charTrait','charFear',
    'curHP','curMP','curSAN'].forEach(id=>{ const el=g(id); if(el) el.value=''; });
   const sc=g('scenarioCaption'); if(sc) sc.value='';
@@ -2599,16 +2775,56 @@ function renameSlot(idx){
   }
 }
 
+const SLOT_COLORS = ['#b84d6e','#4d7eb8','#4db87a','#b8944d','#9b4db8','#4db8b8','#b84d4d','#7ab84d'];
+
 function renderSlots(){
   const c=document.getElementById('slotBtns'); c.innerHTML='';
   SLOTS.forEach((slot,i)=>{
+    const color = slot.color || SLOT_COLORS[i % SLOT_COLORS.length];
     const btn=document.createElement('button');
     btn.className='slot-btn'+(i===currentSlot?' active':'');
-    btn.innerHTML=`${slot.name}<button class="slot-del" onclick="deleteSlot(${i},event)">✕</button>`;
-    btn.onclick=()=>switchSlot(i);
-    btn.ondblclick=(e)=>{ e.stopPropagation(); renameSlot(i); };
+    btn.dataset.idx = i;
+    btn.innerHTML=`
+      <span class="slot-color-dot" style="background:${color}" onclick="pickSlotColor(${i},event)" title="색상 변경"></span>
+      <span class="slot-name-label">${slot.name}</span>
+      <button class="slot-edit-btn" onclick="inlineRenameSlot(${i},event)" title="이름 변경">✎</button>
+      <button class="slot-del" onclick="deleteSlot(${i},event)">✕</button>`;
+    btn.onclick=(e)=>{ if(e.target.closest('.slot-del,.slot-edit-btn,.slot-color-dot')) return; switchSlot(i); };
     c.appendChild(btn);
   });
+}
+
+function inlineRenameSlot(idx, e){
+  e.stopPropagation();
+  const btn = document.querySelector(`.slot-btn[data-idx="${idx}"]`);
+  if(!btn) return;
+  const label = btn.querySelector('.slot-name-label');
+  const input = document.createElement('input');
+  input.className = 'slot-name-input';
+  input.value = SLOTS[idx].name;
+  input.onclick = ev => ev.stopPropagation();
+  label.replaceWith(input);
+  input.focus(); input.select();
+  const done = () => {
+    const val = input.value.trim() || SLOTS[idx].name;
+    SLOTS[idx].name = val;
+    renderSlots();
+    autoSave();
+  };
+  input.onblur = done;
+  input.onkeydown = ev => { if(ev.key==='Enter') input.blur(); if(ev.key==='Escape'){ input.value=SLOTS[idx].name; input.blur(); } };
+}
+
+function pickSlotColor(idx, e){
+  e.stopPropagation();
+  const picker = document.createElement('input');
+  picker.type = 'color';
+  picker.value = SLOTS[idx].color || SLOT_COLORS[idx % SLOT_COLORS.length];
+  picker.style.cssText = 'position:fixed;opacity:0;pointer-events:none;';
+  document.body.appendChild(picker);
+  picker.oninput = ()=>{ SLOTS[idx].color = picker.value; renderSlots(); };
+  picker.onchange = ()=>{ picker.remove(); autoSave(); };
+  picker.click();
 }
 
 // 초기 슬롯 생성
@@ -2785,7 +3001,7 @@ document.getElementById('btnShare').onclick = openShareModal;
 function initPreviewEditors(){
   // HO 번호
   g('shHoNum').addEventListener('input', e=>{
-    g('handoutName').value = e.target.value;
+    g('handoutNum').value = e.target.value;
   });
   // 핸드아웃 이름
   g('shHoName').addEventListener('input', e=>{
@@ -3150,6 +3366,35 @@ async function tryUnlock(){
     if(inp) inp.focus();
   }
 })();
+
+
+
+
+
+// ────── 폰트 커스텀 ──────
+function applySheetFont(type, fontVal, el){
+  const sheet = document.getElementById('sheet');
+  if(!sheet) return;
+
+  if(type === 'sans'){
+    sheet.style.fontFamily = fontVal;
+    document.querySelectorAll('#fontPickerSans .font-pick-btn').forEach(b=>b.classList.remove('active'));
+  } else {
+    // 타이틀: 배너 이름 + section-head
+    sheet.querySelectorAll('.sh-banner-name, .sh-banner-name-en, .sh-col-title').forEach(el=>{
+      el.style.fontFamily = fontVal;
+    });
+    document.querySelectorAll('#fontPickerTitle .font-pick-btn').forEach(b=>b.classList.remove('active'));
+  }
+  if(el) el.classList.add('active');
+}
+
+function applySheetFontSize(val){
+  const sheet = document.getElementById('sheet');
+  if(sheet) sheet.style.fontSize = val + 'px';
+  const lbl = document.getElementById('fontSizeLabel');
+  if(lbl) lbl.textContent = val + 'px';
+}
 
 // ────── INIT ──────
 initUploadZone();
